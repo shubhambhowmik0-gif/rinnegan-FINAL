@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rinnegan — Smart Review Fraud Detection Dashboard</title>
+<meta name="description" content="Rinnegan — Real-time AI-powered review authenticity analysis and fraud detection dashboard with ML/NLP ensemble engine.">
+<script>
+  (function() {
+    const savedTheme = localStorage.getItem('setting_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  })();
+</script>
+
+<!-- Google Fonts: Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- Font Awesome 6.4.0 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Chart.js 4.4.0 -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<!-- TensorFlow.js -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
+
+<!-- Compromise NLP -->
+<script src="https://unpkg.com/compromise@14.10.0/builds/compromise.min.js"></script>
+
+<!-- Sentiment.js -->
+<script src="https://cdn.jsdelivr.net/npm/sentiment@5.0.2/build/sentiment.min.js"></script>
+
+<!-- Main Entry Script -->
+<script type="module" src="/src/main.js"></script>
+</head>
+<body>
+
+<!-- Particles Background -->
+<div class="particles" aria-hidden="true">
+  <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+  <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+  <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+  <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+  <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+  <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+  <div class="particle"></div><div class="particle"></div>
+</div>
+
+<div class="overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="app-wrapper">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fa-solid fa-eye"></i></div>
+      <div>
+        <div class="logo-text">Rinne<span>gan</span></div>
+        <div style="font-size:0.68rem;color:var(--indigo-light);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-top:1px;opacity:0.8;">AI Fraud Detection</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+        <i class="fa-solid fa-table-columns"></i> Dashboard
+      </div>
+      <div class="nav-item" id="nav-analyze" onclick="showPage('analyze')">
+        <i class="fa-solid fa-magnifying-glass"></i> Analyze Review
+      </div>
+      <div class="nav-item" id="nav-history" onclick="showPage('history')">
+        <i class="fa-solid fa-clock-rotate-left"></i> History
+      </div>
+      <div class="nav-item" id="nav-reports" onclick="showPage('reports')">
+        <i class="fa-solid fa-file-lines"></i> Reports
+      </div>
+      <div class="nav-item" id="nav-settings" onclick="showPage('settings')">
+        <i class="fa-solid fa-gear"></i> Settings
+      </div>
+    </nav>
+
+    <div class="upgrade-box">
+      <div class="upgrade-icon"><i class="fa-solid fa-crown"></i></div>
+      <h4>Upgrade to Pro</h4>
+      <p>Unlock advanced AI features and unlimited analysis.</p>
+      <button class="upgrade-btn">Upgrade Now →</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="header-left">
+          <h1 id="headerTitle">Dashboard</h1>
+          <p id="headerSub">Real-time AI analysis of reviews and fraud detection</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="live-pill">
+          <div class="live-dot"></div>
+          Live AI Engine
+        </div>
+        <div class="ai-ready-badge" id="aiReadyBadge">
+          <i class="fa-solid fa-circle-check"></i> AI Ready ✓
+        </div>
+        <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <div class="avatar" title="User Account">A</div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD PAGE -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-body">
+        <div class="stat-grid" id="dashStatGrid">
+          <div class="stat-card animate-in" style="animation-delay:0.05s">
+            <div class="stat-icon-wrap" style="background:rgba(239,68,68,0.12)">
+              <i class="fa-solid fa-shield-halved" style="color:var(--red);font-size:1rem;"></i>
+            </div>
+            <div class="stat-label">Spam Signals</div>
+            <div class="stat-number" id="dash-spam">0</div>
+            <div class="stat-sub" style="color:var(--green)">Low Risk</div>
+          </div>
+          <div class="stat-card animate-in" style="animation-delay:0.1s">
+            <div class="stat-icon-wrap" style="background:rgba(16,185,129,0.12)">
+              <i class="fa-solid fa-circle-check" style="color:var(--green);font-size:1rem;"></i>
+            </div>
+            <div class="stat-label">Honest Signals</div>
+            <div class="stat-number" id="dash-honest">3</div>
+            <div class="stat-sub" style="color:var(--green)">Good</div>
+          </div>
+          <div class="stat-card animate-in" style="animation-delay:0.15s">
+            <div class="stat-icon-wrap" style="background:rgba(245,158,11,0.12)">
+              <i class="fa-solid fa-a" style="color:var(--orange);font-size:1rem;"></i>
+            </div>
+            <div class="stat-label">CAPS Words</div>
+            <div class="stat-number" id="dash-caps">0</div>
+            <div class="stat-sub" style="color:var(--txt-secondary)">Normal</div>
+          </div>
+          <div class="stat-card animate-in" style="animation-delay:0.2s">
+            <div class="stat-icon-wrap" style="background:rgba(6,182,212,0.12)">
+              <i class="fa-solid fa-exclamation" style="color:var(--cyan);font-size:1rem;"></i>
+            </div>
+            <div class="stat-label">Marks / Exclamations</div>
+            <div class="stat-number" id="dash-exclaim">0</div>
+            <div class="stat-sub" style="color:var(--cyan)">Clean</div>
+          </div>
+          <div class="stat-card animate-in" style="animation-delay:0.25s">
+            <div class="stat-icon-wrap" style="background:rgba(99,102,241,0.12)">
+              <i class="fa-solid fa-file-lines" style="color:var(--indigo);font-size:1rem;"></i>
+            </div>
+            <div class="stat-label">Word Count</div>
+            <div class="stat-number" id="dash-words">17</div>
+            <div class="stat-sub" style="color:var(--indigo)">Short Review</div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="card animate-in" style="animation-delay:0.3s">
+            <div class="card-title">Signal Breakdown</div>
+            <div class="signal-card-inner">
+              <div class="signal-chart-wrap">
+                <canvas id="signalChart"></canvas>
+              </div>
+              <div class="signal-legend" id="signalLegend">
+                <div class="legend-row">
+                  <div class="legend-dot" style="background:var(--red)"></div>
+                  <span class="legend-label">Spam</span>
+                  <span class="legend-pct">0%</span>
+                </div>
+                <div class="legend-row">
+                  <div class="legend-dot" style="background:var(--orange)"></div>
+                  <span class="legend-label">Urgency</span>
+                  <span class="legend-pct">0%</span>
+                </div>
+                <div class="legend-row">
+                  <div class="legend-dot" style="background:#eab308"></div>
+                  <span class="legend-label">CAPS</span>
+                  <span class="legend-pct">0%</span>
+                </div>
+                <div class="legend-row">
+                  <div class="legend-dot" style="background:var(--green)"></div>
+                  <span class="legend-label">Honest</span>
+                  <span class="legend-pct">17.6%</span>
+                </div>
+                <div class="legend-row">
+                  <div class="legend-dot" style="background:var(--indigo)"></div>
+                  <span class="legend-label">Specific</span>
+                  <span class="legend-pct">82.4%</span>
+                </div>
+              </div>
+            </div>
+            <button class="card-footer-link" onclick="showPage('analyze')">View details →</button>
+          </div>
+
+          <div class="card animate-in" style="animation-delay:0.35s;text-align:center;">
+            <div class="card-title" style="text-align:left">Review Quality</div>
+            <div class="quality-card-inner">
+              <div class="quality-chart-wrap">
+                <canvas id="qualityChart" width="160" height="160"></canvas>
+                <div class="quality-center-text">
+                  <span class="quality-score-num" id="dashQualityScore">71</span>
+                  <span class="quality-score-denom">/100</span>
+                </div>
+              </div>
+              <div class="quality-label" id="dashQualityLabel">Good Quality</div>
+            </div>
+          </div>
+
+          <div class="card animate-in" style="animation-delay:0.4s;">
+            <div class="ml-card-header">
+              <div class="ml-icon-pill"><i class="fa-solid fa-brain"></i></div>
+              <span class="ml-card-title">ML Engine Prediction</span>
+            </div>
+            <div class="ml-big-pct" id="dashMlPct">71%</div>
+            <div id="dashVerdictBadge">
+              <span class="verdict-badge real">
+                <i class="fa-solid fa-circle-check"></i> REAL
+              </span>
+            </div>
+            <div class="ml-bullets" id="dashMlBullets">
+              <div class="ml-bullet"><div class="ml-bullet-dot"></div><span>3 honest words detected</span></div>
+              <div class="ml-bullet"><div class="ml-bullet-dot"></div><span>Specific product details mentioned</span></div>
+              <div class="ml-bullet"><div class="ml-bullet-dot"></div><span>Very short review (17 words)</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-insight-banner animate-in" style="animation-delay:0.45s;">
+          <div class="insight-left">
+            <h3>✦ AI Insight</h3>
+            <p id="dashInsightText">
+              This review appears to be <strong style="color:var(--green)">REAL</strong>. It contains specific product details
+              and natural language patterns with good authenticity indicators.
+            </p>
+          </div>
+          <div class="insight-buttons">
+            <button class="ai-btn" onclick="showToast('Gemini analysis coming soon! Add your API key in Settings.','info')">
+              <span style="color:var(--indigo-light)">✦</span> Gemini
+            </button>
+            <button class="ai-btn" onclick="showToast('GPT-4o Mini analysis coming soon! Add your API key in Settings.','info')">
+              <i class="fa-brands fa-openai"></i> GPT-4o Mini
+            </button>
+          </div>
+        </div>
+
+        <div class="page-footer">
+          🔒 Rinnegan AI &nbsp;•&nbsp; 6-Layer ML Ensemble Engine &nbsp;•&nbsp; <span style="color:var(--indigo-light);font-weight:600;">v2.0 Premium</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYZE PAGE -->
+    <section class="page" id="page-analyze">
+      <div class="page-body">
+        <div class="page-title-row">
+          <h2>Analyze Review</h2>
+          <p>Paste any product review to detect authenticity with our ML + NLP ensemble engine</p>
+        </div>
+
+        <div class="analyze-grid">
+          <div>
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-title">Paste Review</div>
+              <textarea class="review-textarea" id="reviewInput"
+                placeholder="Paste any product review here..." rows="8"
+                oninput="onReviewInput()"></textarea>
+
+              <div style="margin-top:1rem;">
+                <div class="samples-label">⚠ Fake Samples</div>
+                <div class="sample-pills" id="fakeSamples"></div>
+                <div class="samples-label" style="margin-top:0.5rem;">✓ Real Samples</div>
+                <div class="sample-pills" id="realSamples"></div>
+              </div>
+
+              <div class="loading-steps" id="loadingSteps">
+                <div class="loading-step" id="step0"><span class="step-icon">⟳</span> Preprocessing text...</div>
+                <div class="loading-step" id="step1"><span class="step-icon">⟳</span> Running TF-IDF analysis...</div>
+                <div class="loading-step" id="step2"><span class="step-icon">⟳</span> Running Naive Bayes...</div>
+                <div class="loading-step" id="step3"><span class="step-icon">⟳</span> Analyzing sentiment...</div>
+                <div class="loading-step" id="step4"><span class="step-icon">⟳</span> Linguistic pattern check...</div>
+                <div class="loading-step" id="step5"><span class="step-icon">⟳</span> Running Neural Network...</div>
+                <div class="loading-step" id="step6"><span class="step-icon">⟳</span> Computing ensemble score...</div>
+              </div>
+
+              <button class="analyze-btn" onclick="runAnalysis()" style="margin-top:1rem;" id="analyzeBtn">
+                Analyze Review →
+              </button>
+              <button class="upload-btn" onclick="document.getElementById('csvUpload').click()">
+                📁 Upload CSV
+              </button>
+              <input type="file" id="csvUpload" accept=".csv" style="display:none" onchange="handleCSV(event)">
+            </div>
+          </div>
+
+          <div id="resultsCol">
+            <div class="card" id="resultsPlaceholderCard">
+              <div class="results-placeholder">
+                <i class="fa-solid fa-brain"></i>
+                <p>Paste a review and click <strong>Analyze Review</strong><br>to see the AI breakdown.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY PAGE -->
+    <section class="page" id="page-history">
+      <div class="page-body">
+        <div class="history-header">
+          <h2>Analysis History</h2>
+          <button class="btn-danger" onclick="clearHistory()">
+            <i class="fa-solid fa-trash"></i> Clear History
+          </button>
+        </div>
+
+        <div class="history-table-wrap">
+          <table class="history-table" id="historyTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date &amp; Time</th>
+                <th>Review Preview</th>
+                <th>Score</th>
+                <th>Verdict</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="6"><div class="empty-state">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <p>No analyses yet.<br>Start by analyzing a review.</p>
+              </div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS PAGE -->
+    <section class="page" id="page-reports">
+      <div class="page-body">
+        <div class="page-title-row" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+          <div>
+            <h2>Reports</h2>
+            <p>Summary statistics from your analysis history</p>
+          </div>
+          <button class="btn-primary" onclick="downloadCSV()">
+            <i class="fa-solid fa-download"></i> Download Full Report CSV
+          </button>
+        </div>
+
+        <div class="reports-stat-grid" id="reportsStatGrid">
+          <div class="report-stat-card animate-in" style="animation-delay:0.05s">
+            <div class="report-stat-num" style="color:var(--indigo-light)" id="rpt-total">0</div>
+            <div class="report-stat-label">Total Analyzed</div>
+          </div>
+          <div class="report-stat-card animate-in" style="animation-delay:0.1s">
+            <div class="report-stat-num" style="color:var(--green)" id="rpt-real">0</div>
+            <div class="report-stat-label">Real Reviews</div>
+          </div>
+          <div class="report-stat-card animate-in" style="animation-delay:0.15s">
+            <div class="report-stat-num" style="color:var(--orange)" id="rpt-susp">0</div>
+            <div class="report-stat-label">Suspicious</div>
+          </div>
+          <div class="report-stat-card animate-in" style="animation-delay:0.2s">
+            <div class="report-stat-num" style="color:var(--red)" id="rpt-fake">0</div>
+            <div class="report-stat-label">Fake Reviews</div>
+          </div>
+        </div>
+
+        <div class="chart-card animate-in" style="animation-delay:0.25s;">
+          <div class="card-title">Analyses Per Day (Last 7 Days)</div>
+          <canvas id="reportBarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS PAGE -->
+    <section class="page" id="page-settings">
+      <div class="page-body">
+        <div class="page-title-row">
+          <h2>Settings</h2>
+          <p>Configure AI engine and detection preferences</p>
+        </div>
+
+        <div class="card" style="margin-bottom:1.5rem;">
+          <div class="settings-section">
+            <div class="settings-section-title">🔑 AI Engine Settings</div>
+            <div class="settings-row">
+              <label>Gemini API Key</label>
+              <input type="password" class="settings-input" id="geminiKey"
+                placeholder="Enter your Gemini API key...">
+              <button class="settings-save-btn" onclick="saveKey('gemini')">Save Key</button>
+            </div>
+            <div class="settings-row">
+              <label>OpenAI API Key</label>
+              <input type="password" class="settings-input" id="openaiKey"
+                placeholder="Enter your OpenAI API key...">
+              <button class="settings-save-btn" onclick="saveKey('openai')">Save Key</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="settings-section">
+            <div class="settings-section-title">🎛️ Detection Settings</div>
+
+            <div class="slider-row" style="margin-bottom:1rem;">
+              <label>Spam Sensitivity</label>
+              <input type="range" class="range-input" min="1" max="10" value="5"
+                id="sensitivitySlider" oninput="updateSlider()">
+              <span class="slider-val" id="sensitivityVal">5</span>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <label for="autoAnalyze">Auto-analyze on paste</label>
+                <span>Automatically run analysis when text is pasted</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="autoAnalyze" onchange="saveSetting('autoAnalyze', this.checked)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <label for="showHighlights">Show word highlights</label>
+                <span>Highlight spam and honest words in review text</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="showHighlights" checked onchange="saveSetting('showHighlights', this.checked)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /main-content -->
+</div><!-- /app-wrapper -->
+
+</body>
+</html>
